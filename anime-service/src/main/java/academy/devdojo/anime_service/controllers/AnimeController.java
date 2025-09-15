@@ -6,34 +6,14 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
+import java.util.concurrent.ThreadLocalRandom;
 
 
 @RestController
-@RequestMapping("v1")
+@RequestMapping("v1/animes")
 @Slf4j
 public class AnimeController {
-
-//    @GetMapping("animes")
-//    public List<Anime> getAllAnimes(){
-//        log.info("LOG ###########" + Thread.currentThread().getName());
-//        return animes;
-//    }
-
-//    @GetMapping("animes/name")
-//    public List<Anime> getAnime(@RequestParam String name){
-//        return animes
-//                .stream()
-//                .filter(anime -> anime.equals(name))
-//                .toList();
-//    }
-//
-//    @GetMapping("animes/{id}")
-//    public Anime getAnimeById(@PathVariable long id){
-//        return animes
-//                .stream()
-//                .filter(anime -> animes.contains(anime.getId().equals(id)));
-//    }
-
     @GetMapping
     public List<Anime> listAll(@RequestParam(required = false) String name) {
         var animes = Anime.getAnimes();
@@ -51,6 +31,13 @@ public class AnimeController {
                 .stream()
                 .filter(anime -> anime.getId().equals(id))
                 .toList();
+    }
+
+    @PostMapping
+    public Anime save(@RequestBody Anime anime){
+        anime.setId(ThreadLocalRandom.current().nextLong(100000));
+        Anime.getAnimes().add(anime);
+        return anime;
     }
 
 }
