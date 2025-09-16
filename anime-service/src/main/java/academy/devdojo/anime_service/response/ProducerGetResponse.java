@@ -10,7 +10,6 @@ import java.time.LocalDateTime;
 @Setter
 @Builder
 public class ProducerGetResponse {
-    private Long id;
     private String name;
     private LocalDateTime crestedAt;
 }

@@ -14,6 +14,7 @@ import java.util.List;
 public class Anime {
     private Long id;
     private String name;
+
     private static List<Anime> animes = new ArrayList<>();
 
     static {
