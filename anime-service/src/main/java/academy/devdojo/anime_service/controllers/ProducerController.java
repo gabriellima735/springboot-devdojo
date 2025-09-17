@@ -1,22 +1,16 @@
 package academy.devdojo.anime_service.controllers;
 
-import academy.devdojo.anime_service.domain.Anime;
-import academy.devdojo.anime_service.domain.Producer;
 import academy.devdojo.anime_service.mapper.ProducerMapper;
 import academy.devdojo.anime_service.request.*;
 import academy.devdojo.anime_service.response.ProducerGetResponse;
 import academy.devdojo.anime_service.response.ProducerPostResponse;
+import academy.devdojo.anime_service.services.ProducerService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
 
-import java.awt.*;
-import java.time.LocalDateTime;
 import java.util.List;
-import java.util.concurrent.ThreadLocalRandom;
 
 
 @RestController
@@ -24,31 +18,34 @@ import java.util.concurrent.ThreadLocalRandom;
 @Slf4j
 public class ProducerController {
 
+    private ProducerService service;
+
+    public ProducerController(){
+        this.service = new ProducerService();
+    }
+
     private static final ProducerMapper MAPPER = ProducerMapper.INSTANCE;
 
     @GetMapping
-    public ResponseEntity<List<ProducerGetResponse>> listAll(@RequestParam(required = false) ProducerGetRequest producer) {
-        var producers = MAPPER.toListProducersGetResponse(Producer.getProducers());
-        if (producer == null) return ResponseEntity.ok().body(producers);
-        var producerGetResponse = producers
-                .stream()
-                .filter(p -> p.getName().equalsIgnoreCase(producer.getName()))
-                .toList();
+    public ResponseEntity<List<ProducerGetResponse>>
+        listAll(@RequestParam(required = false) String name) {
+        log.debug("GET listAll '{}'", name);
+
+        var producers = service.findAll(name);
+        var producerGetResponse = MAPPER.toListProducersGetResponse(producers);
 
         return ResponseEntity.ok(producerGetResponse);
     }
 
     @GetMapping("{id}")
-    public ResponseEntity<ProducerGetResponse> findById(@PathVariable Long id) {
+    public ResponseEntity<ProducerGetResponse>
+        findById(@PathVariable Long id) {
+        log.debug("GET findById '{}'", id);
 
-        var producerById = Producer.getProducers()
-                .stream()
-                .filter(producer -> producer.getId().equals(id))
-                .findFirst()
-                .map(MAPPER::toProducerGetResponse)
-                .orElse(null);
+        var producer = service.findByIdOrThrowNotFound(id);
+        var producerGetResponse = MAPPER.toProducerGetResponse(producer);
 
-        return ResponseEntity.ok(producerById);
+        return ResponseEntity.ok(producerGetResponse);
     }
 
     @PostMapping
@@ -56,38 +53,22 @@ public class ProducerController {
         save(@RequestBody ProducerPostRequest producerPostRequest) {
 
         var producer = MAPPER.toProducer(producerPostRequest);
-        var response = MAPPER.toProducerPostResponse(producer);
-
-        Producer.getProducers().add(producer);
+        var producerSaved = service.save(producer);
+        var response = MAPPER.toProducerPostResponse(service.save(producerSaved));
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @DeleteMapping("{id}")
     public ResponseEntity<Void> deleteById(@PathVariable Long id) {
-        Producer producerToDelete =  Producer.getProducers()
-                .stream()
-                .filter(producer -> producer.getId().equals(id))
-                .findFirst()
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Producer Not Found"));
-
-        Producer.getProducers().remove(producerToDelete);
-
+        service.deleteById(id);
         return ResponseEntity.noContent().build();
     }
 
     @PutMapping()
-    public ResponseEntity<Void> deleteById(@RequestBody ProducerPutRequest request) {
-        Producer producerToRemove =  Producer.getProducers()
-                .stream()
-                .filter(producer -> producer.getId().equals(request.getId()))
-                .findFirst()
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Anime Not Found"));
-
-        var producerUpdated = MAPPER.toProducer(request);
-        Producer.getProducers().remove(producerToRemove);
-        Producer.getProducers().add(producerUpdated);
-
+    public ResponseEntity<Void> updateById(@RequestBody ProducerPutRequest request) {
+        var producerUptated = MAPPER.toProducer(request);
+        service.uptade(producerUptated);
         return ResponseEntity.noContent().build();
     }
 

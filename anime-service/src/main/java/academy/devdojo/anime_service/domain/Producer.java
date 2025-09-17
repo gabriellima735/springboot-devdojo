@@ -18,17 +18,5 @@ public class Producer {
     private Long id;
     private String name;
     private LocalDateTime createdAt;
-    private static List<Producer> producers = new ArrayList<>();
 
-    static {
-        producers.addAll(List.of(
-             Producer.builder().id(1L).name("Mappa").createdAt(LocalDateTime.now()).build(),
-             Producer.builder().id(2L).name("Kyoto").createdAt(LocalDateTime.now()).build(),
-             Producer.builder().id(3L).name("MadHouse").createdAt(LocalDateTime.now()).build())
-        );
-    }
-
-    public static List<Producer> getProducers() {
-        return producers;
-    }
 }
