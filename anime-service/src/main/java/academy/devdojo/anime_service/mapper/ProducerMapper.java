@@ -3,6 +3,7 @@ package academy.devdojo.anime_service.mapper;
 import academy.devdojo.anime_service.domain.Anime;
 import academy.devdojo.anime_service.domain.Producer;
 import academy.devdojo.anime_service.request.ProducerPostRequest;
+import academy.devdojo.anime_service.request.ProducerPutRequest;
 import academy.devdojo.anime_service.response.AnimeGetResponse;
 import academy.devdojo.anime_service.response.ProducerGetResponse;
 import academy.devdojo.anime_service.response.ProducerPostResponse;
@@ -20,9 +21,12 @@ public interface ProducerMapper {
     @Mapping(target = "id", expression = "java(java.util.concurrent.ThreadLocalRandom.current().nextLong(100000))")
     Producer toProducer(ProducerPostRequest postRequest);
 
+    @Mapping(target = "createdAt", expression = "java(java.time.LocalDateTime.now())")
+    Producer toProducer(ProducerPutRequest putRequest);
+
     ProducerPostResponse toProducerPostResponse(Producer producer);
 
     ProducerGetResponse toProducerGetResponse(Producer producer);
 
-    List<ProducerGetResponse> toListProducersGetResponse(List<Producer> producer);
+    List<ProducerGetResponse> toListProducersGetResponse(List<Producer> producers);
 }

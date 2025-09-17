@@ -11,5 +11,5 @@ import java.time.LocalDateTime;
 @Builder
 public class ProducerGetResponse {
     private String name;
-    private LocalDateTime crestedAt;
+    private LocalDateTime createdAt;
 }
