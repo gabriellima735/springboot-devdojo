@@ -8,6 +8,7 @@ import academy.devdojo.anime_service.request.AnimePostRequest;
 import academy.devdojo.anime_service.request.AnimePutRequest;
 import academy.devdojo.anime_service.response.AnimeGetResponse;
 import academy.devdojo.anime_service.response.AnimePostResponse;
+import academy.devdojo.anime_service.services.AnimeService;
 import lombok.extern.slf4j.Slf4j;
 import org.mapstruct.factory.Mappers;
 import org.springframework.http.HttpStatus;
@@ -25,32 +26,30 @@ import java.util.concurrent.ThreadLocalRandom;
 @RequestMapping("v1/animes")
 @Slf4j
 public class AnimeController {
+    private AnimeService service;
+
+    public AnimeController(){
+        this.service = new AnimeService();
+    }
 
     private static final AnimeMapper MAPPER = AnimeMapper.INSTANCE;
 
     @GetMapping
     public ResponseEntity<List<AnimeGetResponse>> listAll(@RequestParam(required = false) String name) {
-        var animes = MAPPER.toListAnimeGetResponse(Anime.getAnimes());
-        if (name == null) return ResponseEntity.ok(animes);
 
-        var animeGetResponse = animes.stream()
-                .filter(anime -> anime.getName().equalsIgnoreCase(name))
-                .toList();
+        var animesGetResponse = MAPPER.toListAnimeGetResponse(
+                service.findAll(name));
 
-        return ResponseEntity.ok(animeGetResponse);
+        return ResponseEntity.ok(animesGetResponse);
     }
 
     @GetMapping("{id}")
     public ResponseEntity<AnimeGetResponse> findById(@PathVariable Long id) {
 
-        var animeById = Anime.getAnimes()
-                .stream()
-                .filter(anime -> anime.getId().equals(id))
-                .findFirst()
-                .map(MAPPER::toAnimeGetResponse)
-                .orElse(null);
+        var animeGetResponse =
+                MAPPER.toAnimeGetResponse(service.findByIdOrThrowNotFound(id));
 
-        return ResponseEntity.ok().body(animeById);
+        return ResponseEntity.ok().body(animeGetResponse);
     }
 
     @PostMapping
@@ -58,37 +57,24 @@ public class AnimeController {
         save(@RequestBody AnimePostRequest animePostRequest){
 
         var anime = MAPPER.toAnime(animePostRequest);
-        var response = MAPPER.toAnimePostResponse(anime);
-
-        Anime.getAnimes().add(anime);
+        var response = MAPPER.toAnimePostResponse(
+                        service.save(anime));
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @DeleteMapping("{id}")
     public ResponseEntity<Void> deleteById(@PathVariable Long id) {
-        Anime animeToDelete =  Anime.getAnimes()
-                .stream()
-                .filter(anime -> anime.getId().equals(id))
-                .findFirst()
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Anime Not Found"));
 
-        Anime.getAnimes().remove(animeToDelete);
+        service.deleteById(id);
 
         return ResponseEntity.noContent().build();
     }
 
     @PutMapping()
-    public ResponseEntity<Void> deleteById(@RequestBody AnimePutRequest request) {
-        Anime animeToRemove =  Anime.getAnimes()
-                .stream()
-                .filter(anime -> anime.getId().equals(request.getId()))
-                .findFirst()
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Anime Not Found"));
+    public ResponseEntity<Void> updateById(@RequestBody AnimePutRequest request) {
 
-        var animeUpdated = MAPPER.toAnime(request);
-        Anime.getAnimes().remove(animeToRemove);
-        Anime.getAnimes().add(animeUpdated);
+        service.update(MAPPER.toAnime(request));
 
         return ResponseEntity.noContent().build();
     }
