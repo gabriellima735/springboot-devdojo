@@ -2,16 +2,18 @@ package academy.devdojo.anime_service.services;
 
 import academy.devdojo.anime_service.domain.Anime;
 import academy.devdojo.anime_service.repository.AnimeHardCodedRepository;
+import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
+@Service
+@RequiredArgsConstructor
 public class AnimeService {
-    private AnimeHardCodedRepository repository;
-    public AnimeService(){
-        this.repository = new AnimeHardCodedRepository();
-    }
+    private final AnimeHardCodedRepository repository;
 
     public List<Anime> findAll(String name){
         return name == null ? repository.findAll() : repository.findByName(name);
@@ -35,6 +37,7 @@ public class AnimeService {
 
     public void update(Anime animeToUpdate){
         var anime = findByIdOrThrowNotFound(animeToUpdate.getId());
-        repository.update(anime);
+        deleteById(anime.getId());
+        repository.update(animeToUpdate);
     }
 }

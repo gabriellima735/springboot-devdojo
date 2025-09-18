@@ -1,20 +1,22 @@
 package academy.devdojo.anime_service.repository;
 
 import academy.devdojo.anime_service.domain.Anime;
+import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+@Repository
 public class AnimeHardCodedRepository {
     private static List<Anime> ANIMES = new ArrayList<>();
 
     static {
         ANIMES.addAll(List.of(
-                new Anime(1L, "Naruto"),
-                new Anime(2L, "Boruto"),
-                new Anime(3L, "Spy Family"))
-        );
+                Anime.builder().id(1L).name("Naruto").build(),
+                Anime.builder().id(2L).name("Boruto").build(),
+                Anime.builder().id(3L).name("Spy Family").build()
+        ));
     }
 
     public static List<Anime> findAll() {

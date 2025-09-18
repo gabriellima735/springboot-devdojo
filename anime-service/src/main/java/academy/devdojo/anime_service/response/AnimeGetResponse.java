@@ -10,5 +10,6 @@ import java.time.LocalDateTime;
 @Setter
 @Builder
 public class AnimeGetResponse {
+    private Long id;
     private String name;
 }

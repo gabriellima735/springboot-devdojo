@@ -8,5 +8,6 @@ import lombok.Setter;
 @Setter
 @Builder
 public class AnimePostResponse {
+    private Long id;
     private String name;
 }

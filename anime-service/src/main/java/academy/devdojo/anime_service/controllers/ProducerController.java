@@ -5,6 +5,8 @@ import academy.devdojo.anime_service.request.*;
 import academy.devdojo.anime_service.response.ProducerGetResponse;
 import academy.devdojo.anime_service.response.ProducerPostResponse;
 import academy.devdojo.anime_service.services.ProducerService;
+import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -12,19 +14,13 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-
-@RestController
-@RequestMapping("v1/producers")
 @Slf4j
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("v1/producers")
 public class ProducerController {
-
-    private ProducerService service;
-
-    public ProducerController(){
-        this.service = new ProducerService();
-    }
-
-    private static final ProducerMapper MAPPER = ProducerMapper.INSTANCE;
+    private final ProducerService service;
+    private final ProducerMapper MAPPER;
 
     @GetMapping
     public ResponseEntity<List<ProducerGetResponse>>
