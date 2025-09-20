@@ -1,6 +1,7 @@
 package academy.devdojo.anime_service.repository;
 
 import academy.devdojo.anime_service.domain.Producer;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
@@ -9,36 +10,31 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
+@RequiredArgsConstructor
 public class ProducerHardCodedRepository {
-    private static List<Producer> PRODUCERS = new ArrayList<>();
-
-    static {
-        PRODUCERS.addAll(List.of(
-                Producer.builder().id(1L).name("Mappa").createdAt(LocalDateTime.now()).build(),
-                Producer.builder().id(2L).name("Kyoto").createdAt(LocalDateTime.now()).build(),
-                Producer.builder().id(3L).name("MadHouse").createdAt(LocalDateTime.now()).build())
-        );
-    }
+    private final ProducerData producerData;
 
     public List<Producer> findAll() {
-        return PRODUCERS;
+        return producerData.getProducers();
     }
 
     public Optional<Producer> findById(Long id) {
-        return PRODUCERS.stream().filter(producer -> producer.getId().equals(id)).findFirst();
+        return producerData.getProducers().stream().filter(producer -> producer.getId().equals(id)).findFirst();
     }
 
     public List<Producer> findByName(String name) {
-        return PRODUCERS.stream().filter(producer -> producer.getName().equalsIgnoreCase(producer.getName())).toList();
+        return producerData.getProducers().stream()
+                .filter(producer -> producer.getName()
+                        .equalsIgnoreCase(name)).toList();
     }
 
     public Producer save(Producer producer){
-        PRODUCERS.add(producer);
+        producerData.getProducers().add(producer);
         return producer;
     }
 
     public void delete(Producer producer){
-        PRODUCERS.remove(producer);
+        producerData.getProducers().remove(producer);
     }
 
     public void update(Producer producer){
