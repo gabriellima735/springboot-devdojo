@@ -45,9 +45,7 @@ class ProducerControllerTest {
     @BeforeEach
     void init(){
         var dateTime = "2025-09-23T16:44:46.7748322";
-        System.out.println(dateTime);
         var formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSSSSSS");
-        System.out.println(formatter);
         var localDateTime = LocalDateTime.parse(dateTime, formatter);
 
         var v1 = Producer.builder().id(1L).name("Mappa").createdAt(localDateTime).build();
