@@ -1,5 +1,6 @@
 package academy.devdojo.anime_service.services;
 
+import academy.devdojo.anime_service.commons.AnimeUtils;
 import academy.devdojo.anime_service.domain.Anime;
 import academy.devdojo.anime_service.repository.AnimeHardCodedRepository;
 import org.assertj.core.api.Assertions;
@@ -23,6 +24,8 @@ import static java.util.Collections.singletonList;
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class AnimeServiceTest {
     @InjectMocks
+    private AnimeUtils animeUtils;
+    @InjectMocks
     private AnimeService service;
     @Mock
     private AnimeHardCodedRepository repository;
@@ -30,10 +33,7 @@ class AnimeServiceTest {
 
     @BeforeEach
     void init(){
-        var v1 = Anime.builder().id(1L).name("Ninja Kamui").build();
-        var v2 = Anime.builder().id(2L).name("Chinjeki").build();
-        var v3 = Anime.builder().id(3L).name("Konosuba").build();
-        animeList.addAll(List.of(v1, v2, v3));
+        animeList = animeUtils.newAnimeList();
     }
 
     @Test
@@ -101,7 +101,7 @@ class AnimeServiceTest {
     @Order(6)
     @DisplayName("save creates a anime")
     void save_CreatesAnime_WhenSucessful(){
-        var animeToSave = Anime.builder().id(99L).name("Parasyte").build();
+        var animeToSave = animeUtils.newAnimeToSave();
         BDDMockito.when(repository.save(animeToSave)).thenReturn(animeToSave);
 
         var savedAnime = repository.save(animeToSave);

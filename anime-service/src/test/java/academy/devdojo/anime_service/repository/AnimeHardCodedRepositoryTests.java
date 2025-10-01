@@ -1,6 +1,6 @@
 package academy.devdojo.anime_service.repository;
 
-
+import academy.devdojo.anime_service.commons.AnimeUtils;
 import academy.devdojo.anime_service.domain.Anime;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.*;
@@ -10,26 +10,23 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import javax.swing.text.html.Option;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 @ExtendWith(MockitoExtension.class)
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 public class AnimeHardCodedRepositoryTests {
     @InjectMocks
     private AnimeHardCodedRepository repository;
+    @InjectMocks
+    private AnimeUtils animeUtils;
     @Mock
     private AnimeData animeData;
-    private final List<Anime> animeList = new ArrayList<>();
+    private List<Anime> animeList = new ArrayList<>();
 
     @BeforeEach
     void init(){
-        var a1 = Anime.builder().id(1L).name("Boruto").build();
-        var a2 = Anime.builder().id(2L).name("Pokemon").build();
-        var a3 = Anime.builder().id(3L).name("Jujutsu Kaizen").build();
-        animeList.addAll(List.of(a1, a2, a3));
+        animeList = animeUtils.newAnimeList();
     }
 
     @Test

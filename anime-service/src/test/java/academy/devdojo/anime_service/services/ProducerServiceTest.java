@@ -1,5 +1,6 @@
 package academy.devdojo.anime_service.services;
 
+import academy.devdojo.anime_service.commons.ProducerUtils;
 import academy.devdojo.anime_service.domain.Producer;
 import academy.devdojo.anime_service.repository.ProducerHardCodedRepository;
 import org.assertj.core.api.Assertions;
@@ -21,6 +22,8 @@ import static java.util.Collections.singletonList;
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class ProducerServiceTest {
     @InjectMocks
+    private ProducerUtils producerUtils;
+    @InjectMocks
     private ProducerService service;
     @Mock
     private ProducerHardCodedRepository repository;
@@ -28,10 +31,7 @@ class ProducerServiceTest {
 
     @BeforeEach
     void init(){
-        var v1 = Producer.builder().id(1L).name("Mappa").createdAt(LocalDateTime.now()).build();
-        var v2 = Producer.builder().id(2L).name("Kyoto").createdAt(LocalDateTime.now()).build();
-        var v3 = Producer.builder().id(3L).name("MadHouse").createdAt(LocalDateTime.now()).build();
-        producerList.addAll(List.of(v1, v2, v3));
+        producerList = producerUtils.newProducerList();
     }
 
     @Test

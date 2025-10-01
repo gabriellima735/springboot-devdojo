@@ -1,5 +1,6 @@
 package academy.devdojo.anime_service.repository;
 
+import academy.devdojo.anime_service.commons.ProducerUtils;
 import academy.devdojo.anime_service.domain.Producer;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.*;
@@ -9,7 +10,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -17,18 +17,17 @@ import java.util.List;
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class ProducerHardCodedRepositoryTest {
     @InjectMocks
+    private ProducerUtils producerUtils;
+    @InjectMocks
     private ProducerHardCodedRepository repository;
     @Mock
     private ProducerData producerData;
-    private final List<Producer> producerList = new ArrayList<>();
+    private List<Producer> producerList = new ArrayList<>();
 
     @BeforeEach
     void init(){
-        var v1 = Producer.builder().id(1L).name("Mappa").createdAt(LocalDateTime.now()).build();
-        var v2 = Producer.builder().id(2L).name("Kyoto").createdAt(LocalDateTime.now()).build();
-        var v3 = Producer.builder().id(3L).name("MadHouse").createdAt(LocalDateTime.now()).build();
-        producerList.addAll(List.of(v1, v2, v3));
-        }
+        producerList = producerUtils.newProducerList();
+    }
 
     @Test
     @Order(1)
@@ -77,7 +76,7 @@ class ProducerHardCodedRepositoryTest {
     void save_CreatesProducer_WhenSucessful(){
         BDDMockito.when(producerData.getProducers()).thenReturn(producerList);
 
-        var producerToSave = Producer.builder().id(99L).name("MAPPA").createdAt(LocalDateTime.now()).build();
+        var producerToSave = ProducerUtils.newProducerToSave();
         var producer = repository.save(producerToSave);
 
         Assertions.assertThat(producer).isEqualTo(producerToSave).hasNoNullFieldsOrProperties();
