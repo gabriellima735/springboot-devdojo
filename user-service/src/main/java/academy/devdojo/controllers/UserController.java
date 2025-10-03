@@ -6,6 +6,7 @@ import academy.devdojo.request.UserPutRequest;
 import academy.devdojo.response.UserGetResponse;
 import academy.devdojo.response.UserPostResponse;
 import academy.devdojo.services.UserService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -42,7 +43,7 @@ public class UserController {
 
     @PostMapping
     public ResponseEntity<UserPostResponse>
-        save(@RequestBody UserPostRequest userPostRequest){
+        save(@RequestBody @Valid UserPostRequest userPostRequest){
 
         var user = MAPPER.toUser(userPostRequest);
         var response = MAPPER.toUserPostResponse(
@@ -60,7 +61,7 @@ public class UserController {
     }
 
     @PutMapping()
-    public ResponseEntity<Void> updateById(@RequestBody UserPutRequest request) {
+    public ResponseEntity<Void> updateById(@RequestBody @Valid UserPutRequest request) {
 
         service.update(MAPPER.toUser(request));
 
