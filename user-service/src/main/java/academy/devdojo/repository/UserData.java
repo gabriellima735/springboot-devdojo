@@ -13,9 +13,9 @@ public class UserData {
     private final List<User> USER = new ArrayList<>();
 
     {
-        var u1 = User.builder().id(1L).fristName("Diego").lastName("Bezerra").email("diego@gmail.com").build();
-        var u2 = User.builder().id(2L).fristName("Arthur").lastName("Lima").email("arthur@gmail.com").build();
-        var u3 = User.builder().id(3L).fristName("Rafaella").lastName("Alcantara").email("reafaella@gmail.com").build();
+        var u1 = User.builder().id(1L).firstName("Diego").lastName("Bezerra").email("diego@gmail.com").build();
+        var u2 = User.builder().id(2L).firstName("Arthur").lastName("Lima").email("arthur@gmail.com").build();
+        var u3 = User.builder().id(3L).firstName("Rafaella").lastName("Alcantara").email("reafaella@gmail.com").build();
         USER.addAll(List.of(u1, u2, u3));
     }
 

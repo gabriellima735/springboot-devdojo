@@ -1,19 +1,19 @@
 [
   {
     "id": 1,
-    "fristName": "Alex",
+    "firstName": "Alex",
     "lastName": "Gustavo",
     "email": "alex@gmail.com"
   },
   {
     "id": 2,
-    "fristName": "Ana",
+    "firstName": "Ana",
     "lastName": "Cristina",
     "email": "ana@gmail.com"
   },
   {
     "id": 3,
-    "fristName": "Fabio",
+    "firstName": "Fabio",
     "lastName": "Lino",
     "email": "lino@gmail.com"
   }

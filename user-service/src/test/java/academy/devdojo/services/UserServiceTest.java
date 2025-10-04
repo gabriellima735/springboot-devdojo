@@ -53,9 +53,9 @@ class UserServiceTest {
         var user = userList.getFirst();
         var expectedUserFound = singletonList(user);
 
-        BDDMockito.when(repository.findByFristName(user.getFristName())).thenReturn(singletonList(user));
+        BDDMockito.when(repository.findByFristName(user.getFirstName())).thenReturn(singletonList(user));
 
-        var usersFound = service.findAll(user.getFristName());
+        var usersFound = service.findAll(user.getFirstName());
         Assertions.assertThat(usersFound).containsAll(expectedUserFound);
     }
 
@@ -137,7 +137,7 @@ class UserServiceTest {
     @DisplayName("update creates a user")
     void upadate_UpadatesUser_WhenSucessful(){
         var userToUpdate = userList.getFirst();
-        userToUpdate.setFristName("Aniplex");
+        userToUpdate.setFirstName("Aniplex");
 
         BDDMockito.when(repository.findById(userToUpdate.getId())).thenReturn(Optional.of(userToUpdate));
         BDDMockito.doNothing().when(repository).update(userToUpdate);
@@ -151,7 +151,7 @@ class UserServiceTest {
     @DisplayName("update thows ResponseStatusException when user is not found")
     void upadate_ThrowsResponseStatusException_WhenUserIsNotFound(){
         var userToUpdate = userList.getFirst();
-        userToUpdate.setFristName("Aniplex");
+        userToUpdate.setFirstName("Aniplex");
 
         BDDMockito.when(repository.findById(ArgumentMatchers.anyLong())).thenReturn(Optional.empty());
 

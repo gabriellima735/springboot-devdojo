@@ -59,7 +59,7 @@ class UserControllerTest {
     @DisplayName("GET v1/users findAll returs a list with all users when argument is null")
     void findAll_ReturnsUserList_WhenArgumentIsNull() throws Exception {
         BDDMockito.when(userData.getUsers()).thenReturn(userList);
-        var response = fileUtils.readResourceFile("user/get-user-null-fristName-200.json");
+        var response = fileUtils.readResourceFile("user/get-user-null-firstName-200.json");
 
         mockMvc.perform(MockMvcRequestBuilders.get(URL))
                 .andDo(MockMvcResultHandlers.print())
@@ -69,13 +69,13 @@ class UserControllerTest {
 
     @Test
     @Order(2)
-    @DisplayName("GET v1/user?fristName=Alex findAll returns a list with all users when fristName exists")
+    @DisplayName("GET v1/user?firstName=Alex findAll returns a list with all users when firstName exists")
     void findAll_ReturnFoundUsers_WhenNameIsFound() throws Exception {
         BDDMockito.when(userData.getUsers()).thenReturn(userList);
-        var response = fileUtils.readResourceFile("user/get-user-Alex-fristName-200.json");
-        var fristName = "Alex";
+        var response = fileUtils.readResourceFile("user/get-user-Alex-firstName-200.json");
+        var firstName = "Alex";
 
-        mockMvc.perform(MockMvcRequestBuilders.get(URL).param("fristName", fristName))
+        mockMvc.perform(MockMvcRequestBuilders.get(URL).param("firstName", firstName))
                 .andDo(MockMvcResultHandlers.print())
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.content().json(response));
@@ -83,13 +83,13 @@ class UserControllerTest {
 
     @Test
     @Order(3)
-    @DisplayName("GET v1/user?fristName=x findAll returns empty list when fristName id not found")
+    @DisplayName("GET v1/user?firstName=x findAll returns empty list when firstName id not found")
     void findAll_ReturnsEmptyList_WhenNameIsNotFound() throws Exception {
         BDDMockito.when(userData.getUsers()).thenReturn(userList);
-        var response = fileUtils.readResourceFile("user/get-user-x-fristName-200.json");
-        var fristName = "x";
+        var response = fileUtils.readResourceFile("user/get-user-x-firstName-200.json");
+        var firstName = "x";
 
-        mockMvc.perform(MockMvcRequestBuilders.get(URL).param("fristName", fristName))
+        mockMvc.perform(MockMvcRequestBuilders.get(URL).param("firstName", firstName))
                 .andDo(MockMvcResultHandlers.print())
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.content().json(response));
@@ -209,31 +209,6 @@ class UserControllerTest {
 
     }
 
-    @Test
-    @Order(11)
-    @DisplayName("POST v1/useres bad request when fields are empty")
-    void save_ReturnsBadRequest_WhenFieldsAreEmpty() throws Exception {
-        var request = fileUtils.readResourceFile("user/post-request-user-empty-fields-400.json");
-
-        var mvcResult =  mockMvc.perform(MockMvcRequestBuilders
-                        .post(URL)
-                        .content(request)
-                        .contentType(MediaType.APPLICATION_JSON)
-                )
-                .andDo(MockMvcResultHandlers.print())
-                .andExpect(MockMvcResultMatchers.status().isBadRequest())
-                .andReturn();
-
-        var resolvedException = mvcResult.getResolvedException();
-
-        var fristNameError = "The field 'fristName' is required";
-        var lastNameError = "The field 'lastName' is required";
-        var emailError = "The field 'email' is required";
-
-        Assertions.assertThat(resolvedException.getMessage())
-                .contains(fristNameError, lastNameError, emailError);
-    }
-
     @ParameterizedTest
     @MethodSource("postUserBadRequestSource")
     @Order(11)
@@ -304,10 +279,10 @@ class UserControllerTest {
     }
 
     private static List<String> allRequiredErrors() {
-        var fristNameRequiredError = "The field 'fristName' is required";
+        var firstNameRequiredError = "The field 'firstName' is required";
         var lastNameRequiredError = "The field 'lastName' is required";
         var emailRequiredError = "The field 'email' is required";
-        return new ArrayList<>(List.of(fristNameRequiredError, lastNameRequiredError, emailRequiredError));
+        return new ArrayList<>(List.of(firstNameRequiredError, lastNameRequiredError, emailRequiredError));
     }
 
     private static List<String> allRequiredEmailErrors() {

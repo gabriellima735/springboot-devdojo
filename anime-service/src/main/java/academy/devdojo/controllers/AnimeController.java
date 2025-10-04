@@ -6,6 +6,7 @@ import academy.devdojo.request.AnimePutRequest;
 import academy.devdojo.response.AnimeGetResponse;
 import academy.devdojo.response.AnimePostResponse;
 import academy.devdojo.services.AnimeService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -42,7 +43,7 @@ public class AnimeController {
 
     @PostMapping
     public ResponseEntity<AnimePostResponse>
-        save(@RequestBody AnimePostRequest animePostRequest){
+        save(@RequestBody @Valid AnimePostRequest animePostRequest){
 
         var anime = MAPPER.toAnime(animePostRequest);
         var response = MAPPER.toAnimePostResponse(
@@ -60,7 +61,7 @@ public class AnimeController {
     }
 
     @PutMapping()
-    public ResponseEntity<Void> updateById(@RequestBody AnimePutRequest request) {
+    public ResponseEntity<Void> updateById(@RequestBody @Valid AnimePutRequest request) {
 
         service.update(MAPPER.toAnime(request));
 

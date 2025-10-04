@@ -24,10 +24,10 @@ public class UserController {
     private final UserMapper MAPPER;
 
     @GetMapping
-    public ResponseEntity<List<UserGetResponse>> listAll(@RequestParam(required = false) String fristName) {
+    public ResponseEntity<List<UserGetResponse>> listAll(@RequestParam(required = false) String firstName) {
 
         var usersGetResponse = MAPPER.toListUserGetResponse(
-                service.findAll(fristName));
+                service.findAll(firstName));
 
         return ResponseEntity.ok(usersGetResponse);
     }

@@ -6,7 +6,7 @@ import lombok.Setter;
 @Getter
 @Setter
 public class UserGetRequest {
-    private String fristName;
+    private String firstName;
     private String lastName;
     private String email;
 }

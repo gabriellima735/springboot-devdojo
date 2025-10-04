@@ -11,8 +11,8 @@ import lombok.Setter;
 public class UserPutRequest {
     @NotNull(message = "The field 'id' cannot be null")
     private Long id;
-    @NotBlank(message = "The field 'fristName' is required")
-    private String fristName;
+    @NotBlank(message = "The field 'firstName' is required")
+    private String firstName;
     @NotBlank(message = "The field 'lastName' is required")
     private String lastName;
     @NotBlank(message = "The field 'email' is required")

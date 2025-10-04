@@ -20,8 +20,8 @@ public class UserHardCodedRepository {
         return userData.getUsers().stream().filter(user -> user.getId().equals(id)).findFirst();
     }
 
-    public List<User> findByFristName(String fristName){
-        return userData.getUsers().stream().filter(user -> user.getFristName().equalsIgnoreCase(fristName)).toList();
+    public List<User> findByFristName(String firstName){
+        return userData.getUsers().stream().filter(user -> user.getFirstName().equalsIgnoreCase(firstName)).toList();
     }
 
     public User save(User user){

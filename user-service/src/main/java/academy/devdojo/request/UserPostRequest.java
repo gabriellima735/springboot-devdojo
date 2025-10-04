@@ -8,8 +8,8 @@ import lombok.Setter;
 @Getter
 @Setter
 public class UserPostRequest {
-    @NotBlank(message = "The field 'fristName' is required")
-    private String fristName;
+    @NotBlank(message = "The field 'firstName' is required")
+    private String firstName;
     @NotBlank(message = "The field 'lastName' is required")
     private String lastName;
     @NotBlank(message = "The field 'email' is required")

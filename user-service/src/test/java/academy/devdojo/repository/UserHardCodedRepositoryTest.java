@@ -68,7 +68,7 @@ public class UserHardCodedRepositoryTest {
         BDDMockito.when(userData.getUsers()).thenReturn(userList);
 
         var userExpected = userList.getFirst();
-        var usersFindById = repository.findByFristName(userExpected.getFristName());
+        var usersFindById = repository.findByFristName(userExpected.getFirstName());
 
         Assertions.assertThat(usersFindById).hasSize(1).contains(userExpected);
     }
@@ -79,7 +79,7 @@ public class UserHardCodedRepositoryTest {
     void save_ReturnsUserSaved_Sucessesfull() {
         BDDMockito.when(userData.getUsers()).thenReturn(userList);
 
-        var userExpected = User.builder().id(99L).fristName("Diogo").lastName("Santos").email("diogo@gmail.com").build();
+        var userExpected = User.builder().id(99L).firstName("Diogo").lastName("Santos").email("diogo@gmail.com").build();
         var userSave = repository.save(userExpected);
 
         Assertions.assertThat(userSave).isEqualTo(userExpected).hasNoNullFieldsOrProperties();
@@ -109,7 +109,7 @@ public class UserHardCodedRepositoryTest {
         BDDMockito.when(userData.getUsers()).thenReturn(userList);
 
         var userToUpdate = this.userList.getFirst();
-        userToUpdate.setFristName("Anipex");
+        userToUpdate.setFirstName("Anipex");
 
         repository.update(userToUpdate);
 
@@ -118,7 +118,7 @@ public class UserHardCodedRepositoryTest {
         var userUpdateOptional = repository.findById(userToUpdate.getId());
 
         Assertions.assertThat(userUpdateOptional).isPresent();
-        Assertions.assertThat(userUpdateOptional.get().getFristName()).isEqualTo(userToUpdate.getFristName());
+        Assertions.assertThat(userUpdateOptional.get().getFirstName()).isEqualTo(userToUpdate.getFirstName());
     }
 
 }

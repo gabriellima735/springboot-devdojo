@@ -7,6 +7,7 @@ import academy.devdojo.request.ProducerPutRequest;
 import academy.devdojo.response.ProducerGetResponse;
 import academy.devdojo.response.ProducerPostResponse;
 import academy.devdojo.services.ProducerService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -47,7 +48,7 @@ public class ProducerController {
 
     @PostMapping
     public ResponseEntity<ProducerPostResponse>
-        save(@RequestBody ProducerPostRequest producerPostRequest) {
+        save(@RequestBody @Valid ProducerPostRequest producerPostRequest) {
 
         var producer = MAPPER.toProducer(producerPostRequest);
         var producerSaved = service.save(producer);
@@ -63,7 +64,7 @@ public class ProducerController {
     }
 
     @PutMapping()
-    public ResponseEntity<Void> updateById(@RequestBody ProducerPutRequest request) {
+    public ResponseEntity<Void> updateById(@RequestBody @Valid ProducerPutRequest request) {
         var producerUptated = MAPPER.toProducer(request);
         service.uptade(producerUptated);
         return ResponseEntity.noContent().build();

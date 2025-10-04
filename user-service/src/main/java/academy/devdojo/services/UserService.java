@@ -14,8 +14,8 @@ import java.util.List;
 public class UserService {
     private final UserHardCodedRepository repository;
 
-    public List<User> findAll(String fristName){
-        return fristName == null ? repository.findAll() : repository.findByFristName(fristName);
+    public List<User> findAll(String firstName){
+        return firstName == null ? repository.findAll() : repository.findByFristName(firstName);
     }
 
     public User findByIdOrThrowNotFound(Long id){
