@@ -237,11 +237,11 @@ class UserControllerTest {
     @ParameterizedTest
     @MethodSource("postUserBadRequestSource")
     @Order(11)
-    @DisplayName("POST v1/useres bad request when fields are blank")
+    @DisplayName("POST v1/users bad request when fields are invalid")
     void save_ReturnsBadRequest_WhenFieldsAreBlank(String fileName, List<String> errors) throws Exception {
         var request = fileUtils.readResourceFile("user/%s".formatted(fileName));
 
-        var mvcResult =  mockMvc.perform(MockMvcRequestBuilders
+        var mvcResult = mockMvc.perform(MockMvcRequestBuilders
                         .post(URL)
                         .content(request)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -253,22 +253,66 @@ class UserControllerTest {
         var resolvedException = mvcResult.getResolvedException();
 
         Assertions.assertThat(resolvedException).isNotNull();
+
         Assertions.assertThat(resolvedException.getMessage()).contains(errors);
     }
-    private static Stream<Arguments> postUserBadRequestSource(){
-        var fristNameRequiredError = "The field 'fristName' is required";
-        var lastNameRequiredError = "The field 'lastName' is required";
-        var emailRequiredError = "The field 'email' is required";
-        var emailInvalidError = "The email is not valid";
 
-        var allErrors = List.of(fristNameRequiredError, lastNameRequiredError, emailRequiredError);
-        var emailError = Collections.singletonList(emailInvalidError);
+    @ParameterizedTest
+    @MethodSource("putUserBadRequestSource")
+    @Order(12)
+    @DisplayName("PUT v1/users bad request when fields are invalid")
+    void update_ReturnsBadRequest_WhenFieldsAreBlank(String fileName, List<String> errors) throws Exception {
+        var request = fileUtils.readResourceFile("user/%s".formatted(fileName));
+
+        var mvcResult = mockMvc.perform(MockMvcRequestBuilders
+                        .put(URL)
+                        .content(request)
+                        .contentType(MediaType.APPLICATION_JSON)
+                )
+                .andDo(MockMvcResultHandlers.print())
+                .andExpect(MockMvcResultMatchers.status().isBadRequest())
+                .andReturn();
+
+        var resolvedException = mvcResult.getResolvedException();
+
+        Assertions.assertThat(resolvedException).isNotNull();
+
+        Assertions.assertThat(resolvedException.getMessage()).contains(errors);
+    }
+
+    private static Stream<Arguments> putUserBadRequestSource(){
+        var allErrors = allRequiredErrors();
+        allErrors.add("The field 'id' cannot be null");
+        var emailError = allRequiredEmailErrors();
+
+        return Stream.of(
+                Arguments.of("put-request-user-blank-fields-400.json", allErrors),
+                Arguments.of("put-request-user-empty-fields-400.json", allErrors),
+                Arguments.of("put-request-user-invalid-email-400.json", emailError)
+        );
+    }
+
+    private static Stream<Arguments> postUserBadRequestSource(){
+        var allErrors = allRequiredErrors();
+        var emailError = allRequiredEmailErrors();
 
         return Stream.of(
                 Arguments.of("post-request-user-blank-fields-400.json", allErrors),
                 Arguments.of("post-request-user-empty-fields-400.json", allErrors),
                 Arguments.of("post-request-user-invalid-email-400.json", emailError)
         );
+    }
+
+    private static List<String> allRequiredErrors() {
+        var fristNameRequiredError = "The field 'fristName' is required";
+        var lastNameRequiredError = "The field 'lastName' is required";
+        var emailRequiredError = "The field 'email' is required";
+        return new ArrayList<>(List.of(fristNameRequiredError, lastNameRequiredError, emailRequiredError));
+    }
+
+    private static List<String> allRequiredEmailErrors() {
+        var emailInvalidError = "The e-mail is not valid";
+        return new ArrayList<>(List.of(emailInvalidError));
     }
 
 }

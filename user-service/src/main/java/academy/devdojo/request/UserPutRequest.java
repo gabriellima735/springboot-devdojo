@@ -9,14 +9,14 @@ import lombok.Setter;
 @Getter
 @Setter
 public class UserPutRequest {
-    @NotNull(message = "The field 'fristName' cannot be null")
+    @NotNull(message = "The field 'id' cannot be null")
     private Long id;
     @NotBlank(message = "The field 'fristName' is required")
     private String fristName;
     @NotBlank(message = "The field 'lastName' is required")
     private String lastName;
     @NotBlank(message = "The field 'email' is required")
-    @Email(message = "e-mail is not valid")
+    @Email(message = "The e-mail is not valid")
     private String email;
 }
 
