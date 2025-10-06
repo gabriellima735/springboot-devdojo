@@ -109,15 +109,16 @@ class AnimeControllerTest {
 
     @Test
     @Order(5)
-    @DisplayName("GET v1/anime/99 findAllById thows ResponseStatusException 404 when anime is not found")
+    @DisplayName("GET v1/anime/99 findAllById thows NotFound 404 when anime is not found")
     void findById_ReturnsAnimesById_WhenAnimeIsNotFound() throws Exception{
         BDDMockito.when(animeData.getAnimes()).thenReturn(animeList);
+        var response = fileUtils.readResourceFile("anime/get-anime-by-id-404.json");
         var id = 99L;
 
         mockMvc.perform(MockMvcRequestBuilders.get(URL + "/{id}", id))
                 .andDo(MockMvcResultHandlers.print())
                 .andExpect(MockMvcResultMatchers.status().isNotFound())
-                .andExpect(MockMvcResultMatchers.status().reason("Anime Not Found"));
+                .andExpect(MockMvcResultMatchers.content().json(response));
     }
 
     @Test
@@ -161,11 +162,12 @@ class AnimeControllerTest {
 
     @Test
     @Order(8)
-    @DisplayName("PUT v1/animes update thows ResponseStatusException when anime is not found")
-    void upadate_ThrowsResponseStatusException_WhenAnimeIsNotFound() throws Exception {
+    @DisplayName("PUT v1/animes update thows NotFound when anime is not found")
+    void upadate_ThrowsNotFound_WhenAnimeIsNotFound() throws Exception {
         BDDMockito.when(animeData.getAnimes()).thenReturn(animeList);
 
         var request = fileUtils.readResourceFile("anime/put-request-anime-404.json");
+        var response = fileUtils.readResourceFile("anime/put-anime-by-id-404.json");
 
         mockMvc.perform(MockMvcRequestBuilders
                         .put(URL)
@@ -173,7 +175,8 @@ class AnimeControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                 )
                 .andDo(MockMvcResultHandlers.print())
-                .andExpect(MockMvcResultMatchers.status().isNotFound());
+                .andExpect(MockMvcResultMatchers.status().isNotFound())
+                .andExpect(MockMvcResultMatchers.content().json(response));
 
     }
 
@@ -196,14 +199,16 @@ class AnimeControllerTest {
 
     @Test
     @Order(10)
-    @DisplayName("DELETE v1/animes delete thows ResponseStatusException when anime is not found")
-    void delete_ThrowsResponseStatusException_WhenAnimeIsNotFound() throws Exception{
+    @DisplayName("DELETE v1/animes delete thows NotFound when anime is not found")
+    void delete_ThrowsNotFound_WhenAnimeIsNotFound() throws Exception{
         BDDMockito.when(animeData.getAnimes()).thenReturn(animeList);
+        var response = fileUtils.readResourceFile("anime/get-anime-by-id-404.json");
         var id = 99L;
+
         mockMvc.perform(MockMvcRequestBuilders.delete(URL + "/{id}", id))
                 .andDo(MockMvcResultHandlers.print())
                 .andExpect(MockMvcResultMatchers.status().isNotFound())
-                .andExpect(MockMvcResultMatchers.status().reason("Anime Not Found"));
+                .andExpect(MockMvcResultMatchers.content().json(response));
 
     }
 
@@ -225,9 +230,9 @@ class AnimeControllerTest {
 
         var resolvedException = mvcResult.getResolvedException();
 
-        org.assertj.core.api.Assertions.assertThat(resolvedException).isNotNull();
+        Assertions.assertThat(resolvedException).isNotNull();
 
-        org.assertj.core.api.Assertions.assertThat(resolvedException.getMessage()).contains(errors);
+        Assertions.assertThat(resolvedException.getMessage()).contains(errors);
     }
 
     @ParameterizedTest
@@ -248,7 +253,7 @@ class AnimeControllerTest {
 
         var resolvedException = mvcResult.getResolvedException();
 
-        org.assertj.core.api.Assertions.assertThat(resolvedException).isNotNull();
+        Assertions.assertThat(resolvedException).isNotNull();
 
         Assertions.assertThat(resolvedException.getMessage()).contains(errors);
     }

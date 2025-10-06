@@ -1,5 +1,7 @@
 package academy.devdojo.controllers;
 
+import academy.devdojo.exception.DefaultErrorMessage;
+import academy.devdojo.exception.NotFoundException;
 import academy.devdojo.mapper.AnimeMapper;
 import academy.devdojo.request.AnimePostRequest;
 import academy.devdojo.request.AnimePutRequest;
@@ -66,5 +68,13 @@ public class AnimeController {
         service.update(MAPPER.toAnime(request));
 
         return ResponseEntity.noContent().build();
+    }
+
+
+    @ExceptionHandler(NotFoundException.class)
+    public ResponseEntity<DefaultErrorMessage> handleNotFoundException(NotFoundException e) {
+        var error = new DefaultErrorMessage(HttpStatus.NOT_FOUND.value(), e.getReason());
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
     }
 }

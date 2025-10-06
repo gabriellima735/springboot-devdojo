@@ -24,8 +24,6 @@ import org.springframework.test.web.servlet.result.MockMvcResultHandlers;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 
 import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -111,15 +109,16 @@ class UserControllerTest {
 
     @Test
     @Order(5)
-    @DisplayName("GET v1/user/99 findAllById thows ResponseStatusException 404 when user is not found")
+    @DisplayName("GET v1/user/99 findAllById thows NotFound 404 when user is not found")
     void findById_ReturnsUsersById_WhenUserIsNotFound() throws Exception{
         BDDMockito.when(userData.getUsers()).thenReturn(userList);
+        var response = fileUtils.readResourceFile("user/get-user-by-id-404.json");
         var id = 99L;
 
         mockMvc.perform(MockMvcRequestBuilders.get(URL + "/{id}", id))
                 .andDo(MockMvcResultHandlers.print())
                 .andExpect(MockMvcResultMatchers.status().isNotFound())
-                .andExpect(MockMvcResultMatchers.status().reason("User Not Found"));
+                .andExpect(MockMvcResultMatchers.content().json(response));
     }
 
     @Test
@@ -163,8 +162,8 @@ class UserControllerTest {
 
     @Test
     @Order(8)
-    @DisplayName("PUT v1/users update thows ResponseStatusException when user is not found")
-    void upadate_ThrowsResponseStatusException_WhenUserIsNotFound() throws Exception {
+    @DisplayName("PUT v1/users update thows NotFound when user is not found")
+    void upadate_ThrowsNotFound_WhenUserIsNotFound() throws Exception {
         BDDMockito.when(userData.getUsers()).thenReturn(userList);
 
         var request = fileUtils.readResourceFile("user/put-request-user-404.json");
@@ -198,14 +197,15 @@ class UserControllerTest {
 
     @Test
     @Order(10)
-    @DisplayName("DELETE v1/users delete thows ResponseStatusException when user is not found")
-    void delete_ThrowsResponseStatusException_WhenUserIsNotFound() throws Exception{
+    @DisplayName("DELETE v1/users delete thows NotFound when user is not found")
+    void delete_ThrowsNotFound_WhenUserIsNotFound() throws Exception{
         BDDMockito.when(userData.getUsers()).thenReturn(userList);
+        var response = fileUtils.readResourceFile("user/delete-user-by-id-404.json");
         var id = 99L;
         mockMvc.perform(MockMvcRequestBuilders.delete(URL + "/{id}", id))
                 .andDo(MockMvcResultHandlers.print())
                 .andExpect(MockMvcResultMatchers.status().isNotFound())
-                .andExpect(MockMvcResultMatchers.status().reason("User Not Found"));
+                .andExpect(MockMvcResultMatchers.content().json(response));
 
     }
 
