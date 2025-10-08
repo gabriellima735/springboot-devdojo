@@ -2,7 +2,7 @@ package academy.devdojo.services;
 
 import academy.devdojo.commons.UserUtils;
 import academy.devdojo.domain.User;
-import academy.devdojo.repository.UserHardCodedRepository;
+import academy.devdojo.repository.UserRepository;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -28,7 +28,7 @@ class UserServiceTest {
     @InjectMocks
     private UserService service;
     @Mock
-    private UserHardCodedRepository repository;
+    private UserRepository repository;
     private List<User> userList = new ArrayList<>();
 
     @BeforeEach
@@ -53,7 +53,7 @@ class UserServiceTest {
         var user = userList.getFirst();
         var expectedUserFound = singletonList(user);
 
-        BDDMockito.when(repository.findByFristName(user.getFirstName())).thenReturn(singletonList(user));
+        BDDMockito.when(repository.findByFirstNameIgnoreCase(user.getFirstName())).thenReturn(singletonList(user));
 
         var usersFound = service.findAll(user.getFirstName());
         Assertions.assertThat(usersFound).containsAll(expectedUserFound);
@@ -65,7 +65,7 @@ class UserServiceTest {
     void findAllByName_ReturnsEmptyList_WhenNameIsNotFound(){
         var name = "not found";
 
-        BDDMockito.when(repository.findByFristName(name)).thenReturn(emptyList());
+        BDDMockito.when(repository.findByFirstNameIgnoreCase(name)).thenReturn(emptyList());
 
         var users = service.findAll(name);
         Assertions.assertThat(users).isNotNull().isEmpty();
@@ -102,6 +102,7 @@ class UserServiceTest {
     @DisplayName("save creates a user")
     void save_CreatesUser_WhenSucessful(){
         var userToSave = userUtils.newUserToSave();
+
         BDDMockito.when(repository.save(userToSave)).thenReturn(userToSave);
 
         var savedUser = repository.save(userToSave);
@@ -136,14 +137,15 @@ class UserServiceTest {
     @Order(9)
     @DisplayName("update creates a user")
     void upadate_UpadatesUser_WhenSucessful(){
-        var userToUpdate = userList.getFirst();
-        userToUpdate.setFirstName("Aniplex");
+        var userToUpdate = userList.getFirst().withFirstName("Aniplex");
+        var email = userToUpdate.getEmail();
+        var id = userToUpdate.getId();
 
         BDDMockito.when(repository.findById(userToUpdate.getId())).thenReturn(Optional.of(userToUpdate));
-        BDDMockito.doNothing().when(repository).update(userToUpdate);
+        BDDMockito.when(repository.findByEmailAndIdNot(email, id)).thenReturn(Optional.empty());
+        BDDMockito.when(repository.save(userToUpdate)).thenReturn(userToUpdate);
 
         Assertions.assertThatNoException().isThrownBy(() -> service.update(userToUpdate));
-
     }
 
     @Test
@@ -157,6 +159,40 @@ class UserServiceTest {
 
         Assertions.assertThatException()
                 .isThrownBy(() -> service.update(userToUpdate))
+                .isInstanceOf(ResponseStatusException.class);
+
+    }
+
+    @Test
+    @Order(11)
+    @DisplayName("update thows EmailAlreadyExists when email belongas to another user")
+    void upadate_ThrowsEmailAlreadyExistsException_WhenUserIsNotFound(){
+        var savedUser = userList.getLast();
+        var userToUpdate = userList.getFirst().withEmail(savedUser.getEmail());
+        var email = userToUpdate.getEmail();
+        var id = userToUpdate.getId();
+
+        BDDMockito.when(repository.findById(userToUpdate.getId())).thenReturn(Optional.of(userToUpdate));
+        BDDMockito.when(repository.findByEmailAndIdNot(email, id)).thenReturn(Optional.of(savedUser));
+
+        Assertions.assertThatException()
+                .isThrownBy(() -> service.update(userToUpdate))
+                .isInstanceOf(ResponseStatusException.class);
+
+    }
+
+    @Test
+    @Order(11)
+    @DisplayName("update thows EmailAlreadyExists when email exists")
+    void upadate_ThrowsEmailAlreadyExistsException_WhenEmailAlreadyExists(){
+        var savedUser = userList.getLast();
+        var userToSave = userList.getFirst().withEmail(savedUser.getEmail());
+        var email = userToSave.getEmail();
+
+        BDDMockito.when(repository.findByEmail(email)).thenReturn(Optional.of(savedUser));
+
+        Assertions.assertThatException()
+                .isThrownBy(() -> service.save(userToSave))
                 .isInstanceOf(ResponseStatusException.class);
 
     }

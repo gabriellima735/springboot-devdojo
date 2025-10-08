@@ -1,20 +1,24 @@
 package academy.devdojo.services;
 
 import academy.devdojo.domain.User;
+import academy.devdojo.exception.EmailAlreadyExistsException;
 import academy.devdojo.exception.NotFoundException;
-import academy.devdojo.repository.UserHardCodedRepository;
+import academy.devdojo.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+
+import static org.springframework.http.HttpStatus.BAD_REQUEST;
 
 @Service
 @RequiredArgsConstructor
 public class UserService {
-    private final UserHardCodedRepository repository;
+    private final UserRepository repository;
 
     public List<User> findAll(String firstName){
-        return firstName == null ? repository.findAll() : repository.findByFristName(firstName);
+        return firstName == null ? repository.findAll() : repository.findByFirstNameIgnoreCase(firstName);
     }
 
     public User findByIdOrThrowNotFound(Long id){
@@ -23,6 +27,7 @@ public class UserService {
     }
 
     public User save(User user){
+        assertEmailDoesNotExist(user.getEmail());
         return repository.save(user);
     }
 
@@ -32,8 +37,24 @@ public class UserService {
     }
 
     public void update(User userToUpdate){
-        var user = findByIdOrThrowNotFound(userToUpdate.getId());
-        deleteById(user.getId());
-        repository.update(userToUpdate);
+        assertUserNotExist(userToUpdate.getId());
+        assertEmailDoesNotExist(userToUpdate.getEmail(), userToUpdate.getId());
+        repository.save(userToUpdate);
+    }
+
+    public void assertUserNotExist(Long id) {
+        findByIdOrThrowNotFound(id);
+    }
+
+    public void assertEmailDoesNotExist(String email) {
+        repository.findByEmail(email).ifPresent(this::theowEmailExistsExcepton);
+    }
+
+    public void assertEmailDoesNotExist(String email, Long id) {
+        repository.findByEmailAndIdNot(email, id).ifPresent(this::theowEmailExistsExcepton);
+    }
+
+    private void theowEmailExistsExcepton(User user) {
+        throw new EmailAlreadyExistsException("E-mail %s alreaduy exists".formatted(user.getEmail()));
     }
 }
