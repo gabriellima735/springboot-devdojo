@@ -35,3 +35,4 @@ build/
 ## .env ##
 .env
 /user-service/src/main/resources/.env
+/anime-service/src/main/resources/.env
