@@ -10,6 +10,12 @@ import org.mockito.BDDMockito;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import org.springframework.test.web.servlet.result.MockMvcResultHandlers;
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
@@ -44,6 +50,20 @@ class AnimeServiceTest {
         var animes = service.findAll(null);
 
         Assertions.assertThat(animes).isNotNull().hasSameElementsAs(animeList);
+    }
+
+    @Test
+    @Order(1)
+    @DisplayName("findAllPaginated returns a paginated list of animes")
+    void findAllPaginated_ReturnsPaginatedAnimes_WhenSuccescful() throws Exception {
+        var pageRequest = PageRequest.of(0, animeList.size());
+        var pageAnime = new PageImpl<Anime>(animeList, pageRequest, 1);
+
+        BDDMockito.when(repository.findAll(BDDMockito.any(Pageable.class))).thenReturn(pageAnime);
+
+        var animesFound = service.findAllPaginated(pageRequest);
+
+        Assertions.assertThat(animesFound).isNotNull().hasSameElementsAs(animeList);
     }
 
     @Test

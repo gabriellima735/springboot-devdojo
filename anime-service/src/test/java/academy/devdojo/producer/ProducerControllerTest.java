@@ -271,8 +271,8 @@ class ProducerControllerTest {
     }
 
     private static List<String> allRequiredErrors() {
-        var fristNameRequiredError = "The field 'name' is required";
-        return new ArrayList<>(List.of(fristNameRequiredError));
+        var firstNameRequiredError = "The field 'name' is required";
+        return new ArrayList<>(List.of(firstNameRequiredError));
     }
 
 }
